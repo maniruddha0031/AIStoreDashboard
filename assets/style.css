@@ -363,7 +363,11 @@ body.h-screen{ height:100%; }
 .dash-card-actions{ display:flex; align-items:center; gap:8px; margin-left:auto; }
 .icon-btn{ width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#64748b; background:#f1f5f9; cursor:pointer; border:none; }
 .icon-btn:hover{ background:#e2e8f0; color:#1e293b; }
-.icon-btn.danger:hover{ background:#fee2e2; color:#dc2626; }
+/* Table row actions: blue edit, red delete */
+.icon-btn.edit{ background:transparent; color:#2563eb; }
+.icon-btn.edit:hover{ background:#dbeafe; color:#1d4ed8; }
+.icon-btn.danger{ background:transparent; color:#dc2626; }
+.icon-btn.danger:hover{ background:#fee2e2; color:#b91c1c; }
 
 .add-dash-btn{ display:flex; align-items:center; justify-content:center; gap:8px; border:2px dashed #cbd5e1; border-radius:14px; padding:16px; color:#64748b; font-weight:700; font-size:13.5px; cursor:pointer; transition:.15s; background:transparent; width:100%; }
 .add-dash-btn:hover{ border-color:#3b82f6; color:#2563eb; background:#f5f8ff; }

@@ -190,9 +190,9 @@ function renderDashboardList(){
       </td>` : ''}
       <td class="px-5 py-3 text-center">
         <div class="flex items-center justify-center gap-2">
-          <button class="icon-btn" title="Edit" onclick="openEditor('${d.id}')"><i data-lucide="pencil" style="width:15px;height:15px"></i></button>
+          <button class="icon-btn edit" title="Edit" onclick="openEditor('${d.id}')"><i data-lucide="square-pen" style="width:18px;height:18px"></i></button>
           ${SCOPE==='organization' ? `<button class="icon-btn" title="Schedule Email" onclick="openDashScheduleModal('${d.id}', null)"><i data-lucide="send" style="width:15px;height:15px"></i></button>` : ''}
-          <button class="icon-btn danger" title="Delete" onclick="deleteDashboard('${d.id}')"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteDashboard('${d.id}')"><i data-lucide="trash-2" style="width:18px;height:18px"></i></button>
         </div>
       </td>
     </tr>`).join('');
@@ -1209,8 +1209,8 @@ function renderKpiFamilyList(){
       <td class="px-5 py-3 text-center">${types.map(t=>kfeUnitBadge(t)).join(' ')}${types.length>1?' <span style="font-size:11px;color:#7c3aed;font-weight:700;">2-axis</span>':''}</td>
       <td class="px-5 py-3 text-center">
         <div class="flex items-center justify-center gap-2">
-          <button class="icon-btn" title="Edit" onclick="openKpiFamilyEditor('${f.id}')"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
-          <button class="icon-btn danger" title="Delete" onclick="deleteKpiFamily('${f.id}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+          <button class="icon-btn edit" title="Edit" onclick="openKpiFamilyEditor('${f.id}')"><i data-lucide="square-pen" style="width:18px;height:18px"></i></button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteKpiFamily('${f.id}')"><i data-lucide="trash-2" style="width:18px;height:18px"></i></button>
         </div>
       </td>
     </tr>`;
@@ -1854,8 +1854,8 @@ function renderDashScheduleList(){
       <td class="px-5 py-3 text-center">${statusPill(s.active)}</td>
       <td class="px-5 py-3 text-center">
         <div class="flex items-center justify-center gap-2">
-          <button class="icon-btn" title="Edit" onclick="openDashScheduleModal(null, '${s.id}')"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
-          <button class="icon-btn danger" title="Delete" onclick="deleteDashSchedule('${s.id}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+          <button class="icon-btn edit" title="Edit" onclick="openDashScheduleModal(null, '${s.id}')"><i data-lucide="square-pen" style="width:18px;height:18px"></i></button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteDashSchedule('${s.id}')"><i data-lucide="trash-2" style="width:18px;height:18px"></i></button>
         </div>
       </td>
     </tr>`;
@@ -2140,8 +2140,8 @@ function renderCustomKpiList(){
       <td class="px-5 py-3 text-center">${statusPill(c.active)}</td>
       <td class="px-5 py-3 text-center">
         <div class="flex items-center justify-center gap-2">
-          <button class="icon-btn" title="Edit" onclick="openCustomKpiModal('${c.id}')"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
-          <button class="icon-btn danger" title="Delete" onclick="deleteCustomKpi('${c.id}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+          <button class="icon-btn edit" title="Edit" onclick="openCustomKpiModal('${c.id}')"><i data-lucide="square-pen" style="width:18px;height:18px"></i></button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteCustomKpi('${c.id}')"><i data-lucide="trash-2" style="width:18px;height:18px"></i></button>
         </div>
       </td>
     </tr>`;
