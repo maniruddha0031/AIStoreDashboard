@@ -583,7 +583,7 @@
 </div>
 
 <!-- DASHBOARD SCHEDULING MODAL -->
-<div id="dashScheduleModal" class="hidden modal-overlay" onclick="if(event.target===this) closeDashScheduleModal()">
+<div id="dashScheduleModal" class="hidden modal-overlay">
   <div class="modal-box p-7" style="width:min(1120px,97vw); max-height:92vh; overflow:auto;">
     <div class="flex items-center justify-between mb-5">
       <div class="flex items-center gap-2">
@@ -780,7 +780,7 @@
 </div>
 
 <!-- CUSTOM KPI MODAL -->
-<div id="customKpiModal" class="hidden modal-overlay" onclick="if(event.target===this) closeCustomKpiModal()">
+<div id="customKpiModal" class="hidden modal-overlay">
   <div class="modal-box p-7" style="width:min(880px,96vw); max-height:92vh; overflow:auto;">
     <div class="flex items-center justify-between mb-5">
       <div class="flex items-center gap-2">
@@ -938,7 +938,7 @@
 </div>
 
 <!-- KPIs CONFIGURATION: EDIT KPI MODAL -->
-<div id="kcEditModal" class="hidden kc-modal-overlay" onclick="if(event.target===this) kcCloseEdit()">
+<div id="kcEditModal" class="hidden kc-modal-overlay">
   <div class="kc-modal" style="width:420px;">
     <div class="kc-modal-head"><h2>Edit KPI</h2><button onclick="kcCloseEdit()"><i data-lucide="x"></i></button></div>
     <div class="kc-modal-body">
@@ -966,7 +966,7 @@
 </div>
 
 <!-- KPIs CONFIGURATION: UPDATE DISPLAY ORDER MODAL -->
-<div id="kcOrderModal" class="hidden kc-modal-overlay" onclick="if(event.target===this) kcCloseOrder()">
+<div id="kcOrderModal" class="hidden kc-modal-overlay">
   <div class="kc-modal" style="width:560px; max-height:82vh; display:flex; flex-direction:column;">
     <div class="kc-modal-head"><h2>Update Display Order</h2><button onclick="kcCloseOrder()"><i data-lucide="x"></i></button></div>
     <p class="kc-order-note">Only active (enabled) KPIs are listed. Give each one a unique position.</p>
@@ -986,7 +986,7 @@
 <div id="kcToast" class="kc-toast"><i data-lucide="check-circle-2"></i><span id="kcToastMsg">KPI configuration saved</span></div>
 
 <!-- ADD KPI FAMILY MODAL (name + multi-select KPI dropdown) -->
-<div id="addFamilyModal" class="hidden modal-overlay" onclick="if(event.target===this) closeAddFamilyModal()">
+<div id="addFamilyModal" class="hidden modal-overlay">
   <div class="modal-box p-7" style="width:min(560px,94vw); overflow:visible;">
     <div class="flex items-center justify-between mb-5">
       <div>
@@ -1026,7 +1026,7 @@
 </div>
 
 <!-- GRID KPI SETTINGS MODAL (target value per KPI, for a grid module) -->
-<div id="gridKpiSettingsModal" class="hidden modal-overlay" onclick="if(event.target===this) closeGridKpiSettings()">
+<div id="gridKpiSettingsModal" class="hidden modal-overlay">
   <div class="modal-box p-7" style="width:min(460px,92vw);">
     <div class="flex items-center justify-between mb-5">
       <div>

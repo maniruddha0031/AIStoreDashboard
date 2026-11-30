@@ -1126,7 +1126,7 @@ function kfLoadFamilies(){
   kfSaveFamilies(seeded);
   return seeded;
 }
-function kfSaveFamilies(list){ try{ localStorage.setItem(KF_FAMILIES_KEY, JSON.stringify(list)); }catch(e){} }
+function kfSaveFamilies(list){ try{ localStorage.setItem(KF_FAMILIES_KEY, JSON.stringify(list)); return true; }catch(e){ return false; } }
 /* Called when KPIs Configuration saves (or resets): a KPI whose module
    changed leaves its old module's family and joins the new module's family
    (created if there isn't one yet). Families an admin made themselves —
@@ -1179,15 +1179,35 @@ function familyDataTypes(fam){
   const byKey = kfCatalogByKey();
   return [...new Set((fam.memberKeys||[]).map(k => byKey[k]).filter(Boolean).map(kfUnit))];
 }
-function kfToast(msg){
+/* KPI Family notification copy (success + error) */
+const KF_MSG = {
+  added:      'KPI Family has been created successfully.',
+  updated:    'KPI Family details have been updated successfully.',
+  saved:      'All changes to the KPI Family have been saved successfully.',
+  deleted:    'KPI Family has been deleted successfully.',
+  kpiAdded:   'KPI has been successfully added to the selected family.',
+  kpiRemoved: 'KPI has been successfully removed from the selected family.',
+  discarded:  'Your unsaved changes have been discarded successfully.',
+  addFailed:    'Unable to create KPI Family. Please try again.',
+  updateFailed: 'Unable to update KPI Family. Please try again.',
+  saveFailed:   'Unable to save changes. Please try again.',
+  deleteFailed: 'Unable to delete KPI Family. Please try again.',
+  duplicate:    'This KPI Family name already exists. Please choose a different name.',
+  serverError:  'Something went wrong while processing your request. Please try again later.'
+};
+// Top-right banner toast. type: 'success' (green) | 'error' (red)
+function kfToast(msg, type){
   const el = document.getElementById('kfToast');
   if(!el) return;
-  el.innerHTML = `<i data-lucide="check-circle-2"></i><span>${msg}</span>`;
+  const err = type === 'error';
+  el.classList.toggle('error', err);
+  el.innerHTML = `<i data-lucide="${err ? 'circle-alert' : 'circle-check'}"></i><span>${msg}</span>`;
   if(window.lucide) lucide.createIcons();
   el.classList.add('show');
   clearTimeout(kfToast._t);
-  kfToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  kfToast._t = setTimeout(() => el.classList.remove('show'), err ? 4000 : 3000);
 }
+function kfError(msg){ kfToast(msg, 'error'); }
 function kfNameTaken(name, exceptId){
   return kfLoadFamilies().some(f => f.id !== exceptId && f.name.trim().toLowerCase() === name.toLowerCase());
 }
@@ -1222,8 +1242,11 @@ function deleteKpiFamily(id){
   const fam = families.find(f=>f.id===id);
   if(!fam) return;
   openSectionsConfirm('Delete Family', `Delete "${fam.name}"? Its KPIs stay in any other families they belong to.`, ()=>{
-    kfSaveFamilies(families.filter(f=>f.id!==id));
-    renderKpiFamilyList();
+    try{
+      if(!kfSaveFamilies(families.filter(f=>f.id!==id))){ kfError(KF_MSG.deleteFailed); return; }
+      renderKpiFamilyList();
+      kfToast(KF_MSG.deleted);
+    }catch(e){ kfError(KF_MSG.serverError); }
   });
 }
 
@@ -1307,15 +1330,17 @@ function renderAddFamilyOptions(){
 function saveAddFamilyModal(){
   const input = document.getElementById('addFamilyName');
   const name = (input.value || '').trim();
-  if(!name){ input.classList.add('kf-invalid'); input.focus(); kfToast('Please enter a family name'); return; }
-  if(kfNameTaken(name, null)){ input.classList.add('kf-invalid'); input.focus(); kfToast(`A family named "${escAttr(name)}" already exists`); return; }
-  if(!addFamilyKeys.length){ kfToast('Select at least one KPI'); document.getElementById('addFamilyPanel').classList.remove('hidden'); return; }
-  const families = kfLoadFamilies();
-  families.push({ id: uid('fam'), name, module:'', memberKeys: [...new Set([].concat(...addFamilyKeys.map(kfLabelKeys)))] });
-  kfSaveFamilies(families);
-  closeAddFamilyModal();
-  renderKpiFamilyList();
-  kfToast(`Family <b>${escAttr(name)}</b> created with ${addFamilyKeys.length} KPI${addFamilyKeys.length===1?'':'s'}`);
+  if(!name){ input.classList.add('kf-invalid'); input.focus(); kfError('Please enter a family name.'); return; }
+  if(kfNameTaken(name, null)){ input.classList.add('kf-invalid'); input.focus(); kfError(KF_MSG.duplicate); return; }
+  if(!addFamilyKeys.length){ kfError('Please select at least one KPI.'); document.getElementById('addFamilyPanel').classList.remove('hidden'); return; }
+  try{
+    const families = kfLoadFamilies();
+    families.push({ id: uid('fam'), name, module:'', memberKeys: [...new Set([].concat(...addFamilyKeys.map(kfLabelKeys)))] });
+    if(!kfSaveFamilies(families)){ kfError(KF_MSG.addFailed); return; }
+    closeAddFamilyModal();
+    renderKpiFamilyList();
+    kfToast(KF_MSG.added);
+  }catch(e){ kfError(KF_MSG.serverError); }
 }
 
 /* ---------------- KPI Family editor ----------------
@@ -1351,13 +1376,14 @@ function openKpiFamilyEditor(id){
   window.scrollTo(0,0);
 }
 function backToKpiFamilyList(){
-  function doBack(){
+  function doBack(discarded){
     closeKfePop();
     kpiFamilyView = 'list';
     editingFamily = null; kfeDraft = null; kfGroupsSnapshot = null;
     render();
+    if(discarded) kfToast(KF_MSG.discarded);
   }
-  if(kfeIsDirty()) openSectionsConfirm('Discard changes?', 'You have unsaved changes to your KPI families. Leaving now will discard them.', doBack);
+  if(kfeIsDirty()) openSectionsConfirm('Discard changes?', 'You have unsaved changes to your KPI families. Leaving now will discard them.', () => doBack(true));
   else doBack();
 }
 // Breadcrumb strip under the top bar — KPI Family list and editor both show it.
@@ -1398,12 +1424,18 @@ function kfeLeaveToSettings(){
 }
 function saveKpiFamilyEditor(){
   const names = kfeDraft.map(f => f.name.trim().toLowerCase());
-  if(names.some(n => !n)){ kfToast('Every family needs a name'); return; }
-  if(new Set(names).size !== names.length){ kfToast('Two families have the same name'); return; }
-  kfSaveFamilies(kfeDraft);
-  kfeSaved = JSON.stringify(kfeDraft);
-  kfToast('KPI families saved');
-  backToKpiFamilyList();
+  if(names.some(n => !n)){ kfError('Every family needs a name.'); return; }
+  if(new Set(names).size !== names.length){ kfError(KF_MSG.duplicate); return; }
+  try{
+    // Only the family being edited changed → "updated"; several families touched → "saved"
+    const before = JSON.parse(kfeSaved);
+    const changed = kfeDraft.filter(f => JSON.stringify(f) !== JSON.stringify(before.find(b => b.id === f.id)));
+    const onlyThis = changed.length === 1 && changed[0] === editingFamily;
+    if(!kfSaveFamilies(kfeDraft)){ kfError(onlyThis ? KF_MSG.updateFailed : KF_MSG.saveFailed); return; }
+    kfeSaved = JSON.stringify(kfeDraft);
+    backToKpiFamilyList();
+    kfToast(onlyThis ? KF_MSG.updated : KF_MSG.saved);
+  }catch(e){ kfError(KF_MSG.serverError); }
 }
 
 /* family switcher + rename */
@@ -1436,7 +1468,7 @@ function commitKfeRename(){
   const input = document.getElementById('kpiFamilyNameInput');
   const name = (input.value || '').trim();
   if(name && name !== editingFamily.name){
-    if(kfeDraft.some(f => f !== editingFamily && f.name.trim().toLowerCase() === name.toLowerCase())) kfToast(`A family named "${escAttr(name)}" already exists`);
+    if(kfeDraft.some(f => f !== editingFamily && f.name.trim().toLowerCase() === name.toLowerCase())) kfError(KF_MSG.duplicate);
     else editingFamily.name = name;
   }
   input.classList.add('hidden');
@@ -1450,13 +1482,16 @@ function toggleKpiFamilyMember(key){ kfeToggleMembership(editingFamily.id, key);
 function kfeToggleMembership(famId, key){
   const f = kfeDraft.find(x => x.id === famId);
   if(!f) return;
-  kfSetHas(f, key, !kfHas(f, key));
+  const add = !kfHas(f, key);
+  kfSetHas(f, key, add);
   renderKpiFamilyMemberPicker();
+  kfToast(add ? KF_MSG.kpiAdded : KF_MSG.kpiRemoved);
   if(!document.getElementById('kfePop').classList.contains('hidden')) renderKfePop(key);
 }
 function kfSetGroup(groupId, add){
   kfeGroupItems(kfEditorGroups().find(g => g.id === groupId)).forEach(m => kfSetHas(editingFamily, m.key, add));
   renderKpiFamilyMemberPicker();
+  kfToast(add ? KF_MSG.kpiAdded : KF_MSG.kpiRemoved);
 }
 function clearKfeFamily(){
   const n = kfMembers(editingFamily).length;
@@ -1464,6 +1499,7 @@ function clearKfeFamily(){
   openSectionsConfirm('Clear family?', `Remove all ${n} KPIs from "${editingFamily.name}"? They stay in any other families they belong to. Nothing is saved until you click Save.`, () => {
     editingFamily.memberKeys = [];
     renderKpiFamilyMemberPicker();
+    kfToast(KF_MSG.kpiRemoved);
   });
 }
 
