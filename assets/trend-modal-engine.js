@@ -102,11 +102,35 @@ function lmBuildAddMetricMenu(){
   var menu=document.getElementById('lm-addMetricMenu');if(!menu)return;
   var mainCfg=lmGetActiveCfg();if(!mainCfg){menu.innerHTML='';return;}
   var mainType=lmMetricType(mainCfg);
+  // Options = union of every KPI Family the current KPI belongs to.
+  // The same KPI can live on a tile and in a module row (two keys, one label) —
+  // show each label once, and never the KPI that's already on the chart.
   var familyKeys=(typeof lmFamilyMembersFor==='function')?lmFamilyMembersFor(lmCurKPI):null;
+  var famNames=(typeof lmFamilyNamesFor==='function')?lmFamilyNamesFor(lmCurKPI):[];
+  var mainLabel=(KPI_CFG[lmCurKPI]&&KPI_CFG[lmCurKPI].label)||mainCfg.label;
+  var seenLabels={};seenLabels[String(mainLabel).toLowerCase()]=true;
+  lmOverlayKeys.forEach(function(k){ var o=KPI_CFG[k]; if(o) seenLabels['__sel__'+String(o.label).toLowerCase()]=k; });
   var catalog=(typeof tmBuildMetricCatalog==='function'?tmBuildMetricCatalog():[])
     .filter(function(m){ return familyKeys&&familyKeys.indexOf(m.key)!==-1&&m.key!==lmCurKPI; })
-    .sort(function(a,b){ return a.label<b.label?-1:1; });
-  if(!catalog.length){ menu.innerHTML='<div class="lm-kopt-empty">No other metrics in this KPI\'s family — manage families from KPI Family in Settings</div>'; return; }
+    .sort(function(a,b){ return a.label<b.label?-1:1; })
+    .filter(function(m){
+      var l=String(m.label).toLowerCase();
+      var selKey=seenLabels['__sel__'+l];
+      if(selKey&&selKey!==m.key) return false;      // keep the exact key that's already overlaid
+      if(seenLabels[l]) return false;
+      seenLabels[l]=true; return true;
+    });
+  var famStrip=famNames.length
+    ?'<div class="lm-kopt-fam"><span class="lm-kopt-fam-lbl">From KPI Family</span>'
+      +famNames.map(function(n){ return '<span class="lm-kopt-fam-chip">'+n+'</span>'; }).join('')+'</div>'
+    :'';
+  if(!catalog.length){
+    menu.innerHTML=famStrip+'<div class="lm-kopt-empty">'+(famNames.length
+      ?'No other KPIs in this KPI\'s family yet.'
+      :'This KPI isn\'t in any KPI Family yet.')
+      +'<br><span>Add KPIs from Settings → KPI Family to compare them here.</span></div>';
+    return;
+  }
 
   // A chart can only carry 2 data types at once (the main axis + one secondary
   // axis) — once that many distinct types are already in play (main type +
@@ -116,7 +140,7 @@ function lmBuildAddMetricMenu(){
   var activeTypeCount=Object.keys(activeTypes).length;
 
   var atMax=lmOverlayKeys.length>=LM_OVERLAY_MAX;
-  var html='<div class="lm-kopt-group lm-kopt-group-hdr"><span>Select up to '+LM_OVERLAY_MAX+'</span><span>'+lmOverlayKeys.length+'/'+LM_OVERLAY_MAX+'</span></div>';
+  var html='<div class="lm-kopt-group lm-kopt-group-hdr"><span>Select up to '+LM_OVERLAY_MAX+'</span><span>'+lmOverlayKeys.length+'/'+LM_OVERLAY_MAX+'</span></div>'+famStrip;
   LM_TYPE_ORDER.forEach(function(t){
     var items=catalog.filter(function(m){ return m.type===t; });
     if(!items.length)return;

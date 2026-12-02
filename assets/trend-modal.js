@@ -121,15 +121,72 @@ function tmBuildMetricCatalog(){
   return cat;
 }
 
-/* Family membership for the Add Metric overlay picker — the family a KPI
-   belongs to (KPI Family screen in Settings) drives which other metrics can
-   be overlaid onto its trend chart, replacing the old same-type-only match. */
+/* ---------------- KPI Family → Add Metric picker ----------------
+   The Add Metric dropdown on every trend popup (KPI tiles and module rows on
+   Store Health, Compliance, Risk, Timeloss and DAR) lists the KPIs of the
+   KPI Families the current KPI belongs to — the families an admin manages in
+   Settings → KPI Family. A KPI in several families gets the UNION of all of
+   them.
+
+   Settings → KPI Family stores families of KPIs Configuration ids
+   (kpi-config-data.js). Dashboards show their own labels, so this table ties
+   each dashboard KPI label to its KPIs Configuration id. Mapping by id (not
+   by name) keeps working when a KPI is renamed in KPIs Configuration.
+   A label missing here isn't in any family → it shows no Add Metric options
+   and is never offered as one. */
+const TM_KPI_FAMILY_ID = {
+  'Act vs Fct Sales':'actualVsFcdSalesDlr', 'Act vs Fct Trans.':'actualVsFcdTrans',
+  'Act vs Ideal Hrs.':'actVsIdealHrs', 'Act vs Sch Hrs.':'actVsSchHrs', 'Act vs Sch Variance %':'actVsSchPerc',
+  'Actual Labor %':'laborPercentRpt', 'Actual OT %':'actualOTPerc', 'Actual Sales':'sales',
+  'Average Weekly Premium':'avgWeeklyPremium', 'Break Violations':'brkViolation', 'Cash Over/Short':'cshOverShort',
+  'Compensation':'totalComps', 'Early Clock In':'earlyClockIn', 'Financial Loss ($)':'timeLossDollar',
+  'Food Cost %':'foodCostPerc', 'Food Cost ($)':'totalFoodCost', 'Forecasted Hours':'fctStaff',
+  'Labor %':'laborPercentRpt', 'Labor Hours':'ttlLaborHrs', 'Late Clock Out':'lateClockOut',
+  'Late Night Work':'lateNightWork', 'Late Publishing':'latePublishing', 'Manual Edit Rate':'manualEdits',
+  'Manual Time Edits':'manualEdits', 'Minor Violations':'minorViolation', 'Mismatch Punches':'missedPunches',
+  'Net Sales':'sales', 'No. of Employees Violated Break':'brkViolEmpCount', 'OT Loss':'otLossDollar',
+  'OT Violations':'noOfOTViolation', 'Opening Exposure':'timeGapViolCnt', 'Overstaffed Hours':'overStaffedHrs',
+  'Paid Break Violations':'paidBrkViol', 'Refund Amount ($)':'refundAmount', 'Refunds/Voids/Comps':'refundAmount',
+  'Rest Premium':'restPremium', 'SPLH':'splh', 'Sales Forecast':'fctSales', 'Scheduled Changes':'schChanges',
+  'Scheduled Efficiency':'schEfficiency', 'Scheduled Labor %':'schLbrPerc',
+  'Scheduled Publication Compliance':'schPublishComp', 'Stockout Alerts':'stockOutAlert',
+  'Time Loss (Hrs.)':'timelossHrs', 'Total Unpaid Break Violations':'unPaidBrkViol', 'Transactions':'transCount',
+  'Unapproved Shifts':'unApprovedShifts', 'Unauthorized OT':'unauthorizedOtHrs',
+  'Understaffed Hours':'underStaffedHrs', 'Unpaid Break Violations':'unPaidBrkViol',
+  'Unscheduled Labor':'unScheduledLabor', 'Voids':'totalVoids', 'Waste':'totalWasteCost',
+  'Waste Cost ($)':'totalWasteCost'
+  // Not mapped yet (no clear KPIs Configuration match): Dropped Shifts, Food Cost Variable, Variance, Violation Rate
+};
+const TM_KF_FAMILIES_KEY = 'aidash_kpi_families_by_module_v1'; // same store as Settings → KPI Family
+function tmSettingsFamilies(){
+  try{ const l = JSON.parse(localStorage.getItem(TM_KF_FAMILIES_KEY)); if(Array.isArray(l) && l.length) return l; }catch(e){}
+  // Settings not opened yet — same seed Settings uses: one family per KPIs Configuration module
+  if(typeof loadKpiConfig !== 'function' || typeof KC_MODULES === 'undefined') return [];
+  const cfg = loadKpiConfig();
+  return KC_MODULES.map(mod => ({ name: mod, memberKeys: cfg.filter(k => k.module === mod).map(k => k.id) }))
+    .filter(f => f.memberKeys.length);
+}
+function tmKpiLabelOf(key){
+  const cfg = window.getTrendKpiCfg && window.getTrendKpiCfg(key);
+  if(cfg && cfg.label) return cfg.label;
+  const m = tmBuildMetricCatalog().find(x => x.key === key);
+  return m ? m.label : null;
+}
+function tmFamiliesForDashKey(key){
+  const id = TM_KPI_FAMILY_ID[tmKpiLabelOf(key)];
+  if(!id) return [];
+  return tmSettingsFamilies().filter(f => (f.memberKeys || []).indexOf(id) !== -1);
+}
+// Dashboard metric keys offered by Add Metric — union of every family the KPI is in
 function lmFamilyMembersFor(key){
-  if(typeof familiesForKpiKey !== 'function') return null;
-  // a KPI can belong to several families — overlay options are all of them combined
-  const fams = familiesForKpiKey(key);
+  const fams = tmFamiliesForDashKey(key);
   if(!fams.length) return null;
-  return [...new Set([].concat(...fams.map(f => f.memberKeys || [])))];
+  const ids = new Set([].concat(...fams.map(f => f.memberKeys || [])));
+  return tmBuildMetricCatalog().filter(m => ids.has(TM_KPI_FAMILY_ID[m.label])).map(m => m.key);
+}
+// Names of the families the KPI belongs to — shown as the "From KPI Family" strip in the picker
+function lmFamilyNamesFor(key){
+  return tmFamiliesForDashKey(key).map(f => f.name).sort();
 }
 
 /* ---------------- Entry points (called from dashboard-render.js) ---------------- */

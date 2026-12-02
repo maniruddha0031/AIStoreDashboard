@@ -2141,6 +2141,17 @@ const CUSTOM_KPI_FORMULAS = [
   { id:'average', expr:'(X + Y) ÷ 2', label:'Average of X and Y', unitHint:'' }
 ];
 
+/* Custom KPI notification copy — shown with the shared top-right kfToast/kfError */
+const CK_MSG = {
+  added:        'Custom KPI has been created successfully.',
+  updated:      'Custom KPI details have been updated successfully.',
+  deleted:      'Custom KPI has been deleted successfully.',
+  addFailed:    'Unable to create Custom KPI. Please try again.',
+  updateFailed: 'Unable to update Custom KPI. Please try again.',
+  deleteFailed: 'Unable to delete Custom KPI. Please try again.',
+  duplicate:    'This Custom KPI name already exists. Please choose a different name.'
+};
+
 let editingCustomKpiId = null;
 let customKpiXKey = null, customKpiXLabel = null;
 let customKpiYKey = null, customKpiYLabel = null;
@@ -2189,8 +2200,11 @@ function deleteCustomKpi(id){
   const c = list.find(x=>x.id===id);
   if(!c) return;
   openSectionsConfirm('Delete Custom KPI', `Delete "${c.name}"? This won't affect the KPIs it was built from.`, ()=>{
-    saveCustomKpis(list.filter(x=>x.id!==id));
+    try{
+      saveCustomKpis(list.filter(x=>x.id!==id));
+    }catch(e){ kfError(CK_MSG.deleteFailed); return; }
     renderCustomKpiList();
+    kfToast(CK_MSG.deleted);
   });
 }
 function populateCustomKpiModuleSelect(selected){
@@ -2305,10 +2319,12 @@ function closeCustomKpiModal(){
 }
 function saveCustomKpi(){
   const name = document.getElementById('customKpiNameInput').value.trim();
-  if(!name){ alert('Please enter a KPI name.'); return; }
-  if(!customKpiXKey){ alert('Please select an X (KPI).'); return; }
-  if(!customKpiFormulaId){ alert('Please select a formula.'); return; }
-  if(!customKpiYKey){ alert('Please select a Y (KPI).'); return; }
+  if(!name){ kfError('Please enter a KPI name.'); return; }
+  if(loadCustomKpis().some(x => x.id !== editingCustomKpiId && x.name.trim().toLowerCase() === name.toLowerCase())){ kfError(CK_MSG.duplicate); return; }
+  if(!customKpiXKey){ kfError('Please select an X (KPI).'); return; }
+  if(!customKpiFormulaId){ kfError('Please select a formula.'); return; }
+  if(!customKpiYKey){ kfError('Please select a Y (KPI).'); return; }
+  const isEdit = !!editingCustomKpiId;
 
   const entry = {
     id: editingCustomKpiId || uid('customkpi'),
@@ -2323,13 +2339,16 @@ function saveCustomKpi(){
     active: document.getElementById('customKpiActiveToggle').classList.contains('on')
   };
 
-  const list = loadCustomKpis();
-  const idx = list.findIndex(x=>x.id===entry.id);
-  if(idx>=0) list[idx] = entry; else list.push(entry);
-  saveCustomKpis(list);
+  try{
+    const list = loadCustomKpis();
+    const idx = list.findIndex(x=>x.id===entry.id);
+    if(idx>=0) list[idx] = entry; else list.push(entry);
+    saveCustomKpis(list);
+  }catch(e){ kfError(isEdit ? CK_MSG.updateFailed : CK_MSG.addFailed); return; }
 
   closeCustomKpiModal();
   renderCustomKpiList();
+  kfToast(isEdit ? CK_MSG.updated : CK_MSG.added);
 }
 
 document.addEventListener('DOMContentLoaded', init);

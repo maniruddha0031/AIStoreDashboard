@@ -168,7 +168,15 @@
 .lm-addmetric-more{font-size:10px;font-weight:800;background:#f3e8ff;color:#7c3aed;padding:1px 6px;border-radius:999px;}
 .lm-kopt-group{padding:7px 13px 4px;font-size:10px;font-weight:700;color:#9295a0;text-transform:uppercase;letter-spacing:.05em;background:#fafafc;}
 .lm-kopt-group-hdr{display:flex;align-items:center;justify-content:space-between;text-transform:none;letter-spacing:0;font-weight:700;color:#6b6d7a;background:#f5f6fa;}
-.lm-kopt-empty{padding:12px 13px;font-size:12px;color:#9295a0;}
+.lm-kopt-empty{padding:12px 13px;font-size:12px;color:#9295a0;max-width:240px;line-height:1.45;}
+.lm-kopt-empty span{font-size:11px;color:#b0b3bd;}
+/* Add Metric list can be long when a KPI sits in several families — scroll inside, keep the header pinned */
+#lm-addMetricMenu{max-height:min(440px,60vh);overflow-y:auto;}
+#lm-addMetricMenu .lm-kopt-group-hdr{position:sticky;top:0;z-index:1;}
+/* "From KPI Family" strip — tells the user which families the options come from */
+.lm-kopt-fam{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:7px 11px 8px;border-bottom:1px solid #eef0f4;max-width:260px;}
+.lm-kopt-fam-lbl{font-size:10px;font-weight:700;color:#9295a0;text-transform:uppercase;letter-spacing:.04em;margin-right:2px;}
+.lm-kopt-fam-chip{font-size:10.5px;font-weight:600;color:#1d4ed8;background:#eff4ff;border:1px solid #dbe6ff;border-radius:999px;padding:1px 8px;white-space:nowrap;}
 .lm-kopt-check{display:flex;align-items:center;gap:8px;}
 .lm-kchk{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1.5px solid #cbd0da;border-radius:4px;font-size:10px;color:#fff;flex-shrink:0;}
 .lm-kopt-check.active .lm-kchk{background:#4338ca;border-color:#4338ca;}
